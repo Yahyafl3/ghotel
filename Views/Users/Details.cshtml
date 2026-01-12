@@ -1,0 +1,56 @@
+@model ApplicationUser
+
+@{
+    ViewData["Title"] = "Détails de l'utilisateur";
+    var userRoles = ViewData["UserRoles"] as IList<string>;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>@Model.Prenom @Model.Nom</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Prénom:</strong> @Model.Prenom</p>
+                            <p><strong>Nom:</strong> @Model.Nom</p>
+                            <p><strong>Email:</strong> @Model.Email</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Nom d'utilisateur:</strong> @Model.UserName</p>
+                            <p><strong>Rôle(s):</strong></p>
+                            @if (userRoles?.Any() == true)
+                            {
+                                <div>
+                                    @foreach (var role in userRoles)
+                                    {
+                                        <span class="badge bg-info">@role</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p>Aucun rôle assigné</p>
+                            }
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="mt-3">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Modifier
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Supprimer
+                        </a>
+                        <a asp-action="Index" class="btn btn-secondary">Retour</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

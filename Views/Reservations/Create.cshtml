@@ -1,0 +1,59 @@
+@model Reservation
+
+@{
+    ViewData["Title"] = "Ajouter une réservation";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <h2>Ajouter une réservation</h2>
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                
+                <div class="mb-3">
+                    <label asp-for="ClientId" class="form-label"></label>
+                    <select asp-for="ClientId" class="form-select" asp-items="@(ViewData["ClientId"] as SelectList)"></select>
+                    <span asp-validation-for="ClientId" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="ChambreId" class="form-label"></label>
+                    <select asp-for="ChambreId" class="form-select" asp-items="@(ViewData["ChambreId"] as SelectList)"></select>
+                    <span asp-validation-for="ChambreId" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="DateArrivee" class="form-label"></label>
+                    <input asp-for="DateArrivee" type="datetime-local" class="form-control" />
+                    <span asp-validation-for="DateArrivee" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="DateDepart" class="form-label"></label>
+                    <input asp-for="DateDepart" type="datetime-local" class="form-control" />
+                    <span asp-validation-for="DateDepart" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="Etat" class="form-label"></label>
+                    <select asp-for="Etat" class="form-select" asp-items="Html.GetEnumSelectList<EtatReservation>()"></select>
+                    <span asp-validation-for="Etat" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="MontantTotal" class="form-label"></label>
+                    <input asp-for="MontantTotal" type="number" step="0.01" class="form-control" />
+                    <span asp-validation-for="MontantTotal" class="text-danger"></span>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Ajouter</button>
+                <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

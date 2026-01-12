@@ -1,0 +1,142 @@
+@model IEnumerable<Reservation>
+
+@{
+    ViewData["Title"] = "Gestion des Réservations";
+    var stats = new {
+        Total = Model.Count(),
+        Confirmees = Model.Count(r => r.Etat == EtatReservation.Confirmee),
+        EnCours = Model.Count(r => r.Etat == EtatReservation.EnCours),
+        Completees = Model.Count(r => r.Etat == EtatReservation.Completee)
+    };
+}
+
+<div class="container-fluid mt-4">
+    <div class="table-container">
+        <!-- En-tête -->
+        <div class="table-header">
+            <h2><i class="bi bi-calendar-check"></i> Gestion des Réservations</h2>
+            <div class="actions">
+                <a asp-action="Create" class="btn btn-light">
+                    <i class="bi bi-plus-circle"></i> Nouvelle réservation
+                </a>
+                <a asp-action="ExportPdf" class="btn btn-danger">
+                    <i class="bi bi-file-pdf"></i> PDF
+                </a>
+                <a asp-action="ExportExcel" class="btn btn-success">
+                    <i class="bi bi-file-earmark-excel"></i> Excel
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats-row">
+            <div class="stat-card-mini">
+                <div class="stat-value">@stats.Total</div>
+                <div class="stat-label">Total Réservations</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-value" style="color: #06b6d4;">@stats.Confirmees</div>
+                <div class="stat-label">Confirmées</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-value" style="color: #8b5cf6;">@stats.EnCours</div>
+                <div class="stat-label">En Cours</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-value" style="color: #10b981;">@stats.Completees</div>
+                <div class="stat-label">Complétées</div>
+            </div>
+        </div>
+
+        <!-- Tableau -->
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Chambre</th>
+                    <th>Arrivée</th>
+                    <th>Départ</th>
+                    <th>État</th>
+                    <th>Montant</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <i class="bi bi-calendar-x"></i>
+                                <h3>Aucune réservation</h3>
+                                <p>Commencez par créer une réservation</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="cell-icon">
+                                    <i class="bi bi-person-circle"></i>
+                                    @item.Client?.Nom @item.Client?.Prenom
+                                </span>
+                            </td>
+                            <td>
+                                <span class="number-cell">
+                                    <i class="bi bi-door-closed"></i> @item.Chambre?.Numero
+                                </span>
+                            </td>
+                            <td>@item.DateArrivee.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@item.DateDepart.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                @switch (item.Etat)
+                                {
+                                    case EtatReservation.Confirmee:
+                                        <span class="badge-modern badge-confirmee">
+                                            <i class="bi bi-check-circle"></i> Confirmée
+                                        </span>
+                                        break;
+                                    case EtatReservation.EnCours:
+                                        <span class="badge-modern badge-encours">
+                                            <i class="bi bi-hourglass-split"></i> En Cours
+                                        </span>
+                                        break;
+                                    case EtatReservation.Completee:
+                                        <span class="badge-modern badge-completee">
+                                            <i class="bi bi-check-circle-fill"></i> Complétée
+                                        </span>
+                                        break;
+                                    case EtatReservation.Annulee:
+                                        <span class="badge-modern badge-annulee">
+                                            <i class="bi bi-x-circle"></i> Annulée
+                                        </span>
+                                        break;
+                                }
+                            </td>
+                            <td>
+                                <span class="price-cell">@item.MontantTotal.ToString("C")</span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action btn-edit">
+                                        <i class="bi bi-pencil"></i> Modifier
+                                    </a>
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn-action btn-delete">
+                                            <i class="bi bi-x-circle"></i> Annuler
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

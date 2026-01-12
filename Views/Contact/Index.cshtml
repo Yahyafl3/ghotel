@@ -1,0 +1,100 @@
+@{
+    ViewData["Title"] = "Contactez-nous";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4><i class="bi bi-telephone"></i> Appelez-nous</h4>
+                </div>
+                <div class="card-body">
+                    <h5>Numéro de téléphone</h5>
+                    <p class="display-6" style="color: #0ea5e9;">
+                        <strong>+33 1 23 45 67 89</strong>
+                    </p>
+                    
+                    <h5 class="mt-4">Horaires d'ouverture</h5>
+                    <p>
+                        <strong>Lundi - Vendredi :</strong> 08:00 - 22:00<br/>
+                        <strong>Samedi - Dimanche :</strong> 09:00 - 21:00<br/>
+                        <strong>Jours fériés :</strong> 10:00 - 20:00
+                    </p>
+
+                    <h5 class="mt-4">Adresse</h5>
+                    <p>
+                        Ghotel<br/>
+                        123 Avenue de Paris<br/>
+                        75001 Paris<br/>
+                        France
+                    </p>
+
+                    <h5 class="mt-4">Email</h5>
+                    <p>
+                        <a href="mailto:contact@ghotel.com">contact@ghotel.com</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4><i class="bi bi-chat-dots"></i> Envoyez-nous un message</h4>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Success == true)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <strong>Succès !</strong> @ViewBag.Message
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form method="post" asp-action="SendMessage">
+                        <div class="mb-3">
+                            <label for="nom" class="form-label">Nom</label>
+                            <input type="text" class="form-control" id="nom" name="nom" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="telephone" class="form-label">Téléphone</label>
+                            <input type="tel" class="form-control" id="telephone" name="telephone" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Message</label>
+                            <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-send"></i> Envoyer
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4><i class="bi bi-calendar-check"></i> Vérifier la disponibilité</h4>
+                </div>
+                <div class="card-body">
+                    <p>Vous pouvez consulter nos chambres disponibles :</p>
+                    <a asp-action="Disponibilites" class="btn btn-warning">
+                        <i class="bi bi-door-open"></i> Voir les chambres
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

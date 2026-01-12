@@ -1,0 +1,248 @@
+@{
+    ViewData["Title"] = "Accueil";
+}
+
+<div class="container-fluid mt-4">
+    <h1 class="mb-4">
+        <i class="bi bi-door-closed"></i> Bienvenue dans Ghotel
+    </h1>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="row">
+            <div class="col-md-12 mb-4">
+                <h2>
+                    <i class="bi bi-person-badge"></i> Gestionnaire - Vos Actions
+                </h2>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-speedometer2"></i> Dashboard</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Vue d'ensemble complète de l'hôtel avec statistiques et revenus</p>
+                        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="bi bi-door-closed"></i> Chambres</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Créer, modifier et supprimer les chambres. Gérer les états</p>
+                        <a asp-controller="Chambres" asp-action="Index" class="btn btn-info">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-people"></i> Clients</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Gérer les clients, créer et modifier les informations</p>
+                        <a asp-controller="Clients" asp-action="Index" class="btn btn-success">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-warning text-white">
+                        <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Réservations</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Gérer toutes les réservations, check-in/out et annulations</p>
+                        <a asp-controller="Reservations" asp-action="Index" class="btn btn-warning">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="bi bi-receipt"></i> Facturation</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Générer et gérer les factures, enregistrer les paiements</p>
+                        <a asp-controller="Facturation" asp-action="Index" class="btn btn-danger">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="bi bi-people-fill"></i> Utilisateurs</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Créer et gérer les utilisateurs, assigner les rôles</p>
+                        <a asp-controller="Users" asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (User.IsInRole("Receptionniste"))
+    {
+        <div class="row">
+            <div class="col-md-12 mb-4">
+                <h2>
+                    <i class="bi bi-telephone"></i> Réceptionniste - Vos Actions
+                </h2>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-speedometer2"></i> Dashboard</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Vue d'ensemble des réservations et revenus du mois</p>
+                        <a asp-controller="ReceptionistDashboard" asp-action="Index" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-warning text-white">
+                        <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Réservations</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Créer, modifier réservations et effectuer check-in/out</p>
+                        <a asp-controller="Reservations" asp-action="Index" class="btn btn-warning">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-people"></i> Clients</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Créer et modifier les informations des clients</p>
+                        <a asp-controller="Clients" asp-action="Index" class="btn btn-success">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="bi bi-receipt"></i> Facturation</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Générer factures, enregistrer paiements et exporter</p>
+                        <a asp-controller="Facturation" asp-action="Index" class="btn btn-danger">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (User.IsInRole("PersonnelEntretien"))
+    {
+        <div class="row">
+            <div class="col-md-12 mb-4">
+                <h2>
+                    <i class="bi bi-tools"></i> Personnel d'Entretien - Vos Actions
+                </h2>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-speedometer2"></i> Dashboard</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Vue d'ensemble des chambres à nettoyer et en maintenance</p>
+                        <a asp-controller="MaintenanceDashboard" asp-action="Index" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="bi bi-door-closed"></i> Chambres</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Voir les chambres, signaler problèmes et marquer comme nettoyées</p>
+                        <a asp-controller="Chambres" asp-action="Index" class="btn btn-info">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-warning text-white">
+                        <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Maintenance</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Signaler les problèmes de maintenance avec description détaillée</p>
+                        <a asp-controller="Chambres" asp-action="Index" class="btn btn-warning">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .card {
+        border: none;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .card-header {
+        border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn {
+        font-weight: 500;
+    }
+</style>

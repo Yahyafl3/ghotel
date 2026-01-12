@@ -1,0 +1,159 @@
+@model IEnumerable<Ghotel.Models.Notification>
+
+@{
+    ViewData["Title"] = "Notifications";
+    var stats = new {
+        Total = Model.Count(),
+        NonLues = Model.Count(n => !n.Lue),
+        Maintenance = Model.Count(n => n.Type == "Maintenance"),
+        Problemes = Model.Count(n => n.Type == "Probleme")
+    };
+}
+
+<div class="container-fluid mt-4">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="table-container">
+        <!-- En-tête -->
+        <div class="table-header">
+            <h2><i class="bi bi-bell"></i> Notifications et Signalements</h2>
+            <div class="actions">
+                <span class="badge bg-danger fs-5">
+                    @stats.NonLues non lues
+                </span>
+            </div>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats-row">
+            <div class="stat-card-mini">
+                <div class="stat-value">@stats.Total</div>
+                <div class="stat-label">Total Notifications</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-value" style="color: #ef4444;">@stats.NonLues</div>
+                <div class="stat-label">Non Lues</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-value" style="color: #f59e0b;">@stats.Maintenance</div>
+                <div class="stat-label">Maintenance</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-value" style="color: #6b7280;">@stats.Problemes</div>
+                <div class="stat-label">Problèmes</div>
+            </div>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-bell-slash"></i>
+                <h3>Aucune notification</h3>
+                <p>Vous n'avez aucune notification pour le moment</p>
+            </div>
+        }
+        else
+        {
+            <div style="padding: 2rem;">
+                @foreach (var notification in Model)
+                {
+                    <div class="card mb-3 @(notification.Lue ? "" : "border-danger border-3")" style="border-radius: 12px; overflow: hidden;">
+                        <div class="card-header @(notification.Lue ? "bg-light" : "bg-danger text-white")" style="padding: 1.25rem;">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h5 class="mb-0">
+                                        @if (!notification.Lue)
+                                        {
+                                            <span class="badge bg-warning text-dark me-2">NOUVEAU</span>
+                                        }
+                                        @if (notification.Type == "Maintenance")
+                                        {
+                                            <i class="bi bi-exclamation-triangle"></i>
+                                        }
+                                        else if (notification.Type == "Probleme")
+                                        {
+                                            <i class="bi bi-x-circle"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-info-circle"></i>
+                                        }
+                                        @notification.Titre
+                                    </h5>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <small><i class="bi bi-clock"></i> @notification.DateCreation.ToString("dd/MM/yyyy HH:mm")</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body" style="padding: 1.5rem;">
+                            <p class="card-text fs-5 mb-3">@notification.Message</p>
+                            @if (notification.ChambreId.HasValue && notification.Chambre != null)
+                            {
+                                <div class="alert alert-info mb-0" style="border-radius: 8px;">
+                                    <i class="bi bi-door-closed"></i> 
+                                    <strong>Chambre:</strong> @notification.Chambre.Numero
+                                    <span class="ms-3">
+                                        <strong>État actuel:</strong> 
+                                        @switch (notification.Chambre.Etat)
+                                        {
+                                            case Ghotel.Models.EtatChambre.Maintenance:
+                                                <span class="badge-modern badge-maintenance">
+                                                    <i class="bi bi-tools"></i> Maintenance
+                                                </span>
+                                                break;
+                                            case Ghotel.Models.EtatChambre.Nettoyage:
+                                                <span class="badge-modern badge-nettoyage">
+                                                    <i class="bi bi-droplet"></i> Nettoyage
+                                                </span>
+                                                break;
+                                            case Ghotel.Models.EtatChambre.Disponible:
+                                                <span class="badge-modern badge-disponible">
+                                                    <i class="bi bi-check-circle"></i> Disponible
+                                                </span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary">@notification.Chambre.Etat</span>
+                                                break;
+                                        }
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                        <div class="card-footer bg-white" style="padding: 1rem 1.5rem;">
+                            <div class="action-buttons">
+                                @if (notification.Type == "Maintenance" && notification.ChambreId.HasValue && notification.Chambre?.Etat == Ghotel.Models.EtatChambre.Maintenance)
+                                {
+                                    <form asp-action="ResolveMaintenance" asp-route-id="@notification.Id" method="post" style="display:inline;">
+                                        <button type="submit" class="btn-action btn-success-action" onclick="return confirm('Marquer la maintenance comme résolue et rendre la chambre disponible ?')">
+                                            <i class="bi bi-check-circle"></i> Maintenance résolue
+                                        </button>
+                                    </form>
+                                }
+                                @if (!notification.Lue)
+                                {
+                                    <form asp-action="MarkAsRead" asp-route-id="@notification.Id" method="post" style="display:inline;">
+                                        <button type="submit" class="btn-action btn-view">
+                                            <i class="bi bi-check"></i> Marquer comme lue
+                                        </button>
+                                    </form>
+                                }
+                                <form asp-action="Delete" asp-route-id="@notification.Id" method="post" style="display:inline;">
+                                    <button type="submit" class="btn-action btn-delete" onclick="return confirm('Supprimer cette notification ?')">
+                                        <i class="bi bi-trash"></i> Supprimer
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

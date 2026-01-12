@@ -1,0 +1,83 @@
+@model IEnumerable<Ghotel.Models.Chambre>
+
+@{
+    ViewData["Title"] = "Tableau de bord Entretien";
+}
+
+<div class="container-fluid mt-4">
+    <h2>Tableau de bord - Personnel d'Entretien</h2>
+
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Chambres Disponibles</h5>
+                    <p class="card-text display-4">@ViewBag.ChambresDisponibles</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Chambres Occupées</h5>
+                    <p class="card-text display-4">@ViewBag.ChambresOccupees</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5 class="card-title">En Entretien</h5>
+                    <p class="card-text display-4">@ViewBag.ChambresEnEntretien</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">En Nettoyage</h5>
+                    <p class="card-text display-4">@ViewBag.ChambresEnNettoyage</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>État des Chambres</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Numéro</th>
+                                <th>Lits</th>
+                                <th>État</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var chambre in Model)
+                            {
+                                <tr>
+                                    <td>@chambre.Numero</td>
+                                    <td>@chambre.NombreLits</td>
+                                    <td>
+                                        <span class="badge bg-info">@chambre.Etat</span>
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Chambres" asp-action="Edit" asp-route-id="@chambre.Id" class="btn btn-sm btn-warning">
+                                            <i class="bi bi-pencil"></i> Mettre à jour
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,25 @@
+@model ApplicationUser
+
+@{
+    ViewData["Title"] = "Supprimer l'utilisateur";
+    var userRoles = ViewData["UserRoles"] as IList<string>;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="alert alert-danger" role="alert">
+                <h4 class="alert-heading">Confirmer la suppression</h4>
+                <p>Êtes-vous sûr de vouloir supprimer l'utilisateur <strong>@Model.Prenom @Model.Nom</strong> ?</p>
+                <hr>
+                <p class="mb-0">Cette action est irréversible.</p>
+            </div>
+
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger">Supprimer</button>
+                <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>

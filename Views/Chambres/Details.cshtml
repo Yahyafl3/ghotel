@@ -1,0 +1,43 @@
+@model Chambre
+
+@{
+    ViewData["Title"] = "Détails de la chambre";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Chambre @Model.Numero</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Numéro:</strong> @Model.Numero</p>
+                            <p><strong>Nombre de lits:</strong> @Model.NombreLits</p>
+                            <p><strong>Prix par nuit:</strong> @Model.PrixParNuit.ToString("C")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>État:</strong> <span class="badge bg-info">@Model.Etat</span></p>
+                            <p><strong>Date de création:</strong> @Model.DateCreation.ToString("dd/MM/yyyy")</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <p><strong>Description:</strong></p>
+                        <p>@Model.Description</p>
+                    </div>
+
+                    <hr />
+
+                    <div class="mt-3">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Modifier</a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Supprimer</a>
+                        <a asp-action="Index" class="btn btn-secondary">Retour</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,99 @@
+@model Chambre
+
+@{
+    ViewData["Title"] = "Modifier la chambre";
+    var isMaintenanceStaff = User.IsInRole("PersonnelEntretien");
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <h2>@(isMaintenanceStaff ? "Mettre à jour l'état" : "Modifier la chambre") @Model.Numero</h2>
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                
+                @if (!isMaintenanceStaff)
+                {
+                    <div class="mb-3">
+                        <label asp-for="Numero" class="form-label"></label>
+                        <input asp-for="Numero" class="form-control" />
+                        <span asp-validation-for="Numero" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="NombreLits" class="form-label"></label>
+                        <input asp-for="NombreLits" type="number" class="form-control" />
+                        <span asp-validation-for="NombreLits" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="PrixParNuit" class="form-label"></label>
+                        <input asp-for="PrixParNuit" type="number" step="0.01" class="form-control" />
+                        <span asp-validation-for="PrixParNuit" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <strong>Chambre :</strong> @Model.Numero<br/>
+                        <strong>Lits :</strong> @Model.NombreLits<br/>
+                        <strong>Prix/nuit :</strong> @Model.PrixParNuit.ToString("C")
+                    </div>
+                    
+                    <input type="hidden" asp-for="Numero" />
+                    <input type="hidden" asp-for="NombreLits" />
+                    <input type="hidden" asp-for="PrixParNuit" />
+                    <input type="hidden" asp-for="Description" />
+                }
+                
+                <div class="mb-3">
+                    <label asp-for="Etat" class="form-label"></label>
+                    <select asp-for="Etat" class="form-select" asp-items="Html.GetEnumSelectList<EtatChambre>()" id="etatSelect"></select>
+                    <span asp-validation-for="Etat" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3" id="maintenanceMessageDiv" style="display:none;">
+                    <label for="maintenanceMessage" class="form-label">
+                        <i class="bi bi-exclamation-triangle text-warning"></i> Message de maintenance
+                    </label>
+                    <textarea class="form-control" id="maintenanceMessage" name="maintenanceMessage" rows="4" placeholder="Décrivez le problème ou la raison de la maintenance..."></textarea>
+                    <small class="text-muted">Ce message sera envoyé à l'administrateur via une notification</small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const etatSelect = document.getElementById('etatSelect');
+            const maintenanceMessageDiv = document.getElementById('maintenanceMessageDiv');
+            
+            function toggleMaintenanceMessage() {
+                // Maintenance = 4 dans l'enum (Disponible=0, Reservee=1, Occupee=2, Nettoyage=3, Maintenance=4)
+                if (etatSelect.value === '4' || etatSelect.value === 'Maintenance') {
+                    maintenanceMessageDiv.style.display = 'block';
+                } else {
+                    maintenanceMessageDiv.style.display = 'none';
+                }
+            }
+            
+            etatSelect.addEventListener('change', toggleMaintenanceMessage);
+            // Appeler au chargement de la page
+            toggleMaintenanceMessage();
+        });
+    </script>
+}

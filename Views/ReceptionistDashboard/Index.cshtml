@@ -1,0 +1,285 @@
+@model Ghotel.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Tableau de bord Réceptionniste";
+}
+
+<div class="container-fluid mt-4">
+    <h2>Tableau de bord Réceptionniste</h2>
+
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Chambres Disponibles</h5>
+                    <p class="card-text display-4">@Model.ChambresDisponibles</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Chambres Occupées</h5>
+                    <p class="card-text display-4">@Model.ChambresOccupees</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Clients</h5>
+                    <p class="card-text display-4">@Model.TotalClients</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Réservations</h5>
+                    <p class="card-text display-4">@Model.TotalReservations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-cash-stack"></i> Revenus du Mois</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="display-3 text-success mb-3">@Model.RevenuMois.ToString("C")</h2>
+                    <p class="text-muted mb-0">Revenus générés ce mois</p>
+                    <hr />
+                    <div class="row mt-3">
+                        <div class="col-6">
+                            <p class="text-muted mb-1">Réservations</p>
+                            <h4>@Model.TotalReservations</h4>
+                        </div>
+                        <div class="col-6">
+                            <p class="text-muted mb-1">Confirmées</p>
+                            <h4>@Model.ReservationsConfirmees</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar-event"></i> Réservations par État</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="reservationsChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="bi bi-receipt"></i> Statistiques de Facturation</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="border-start border-success border-4 ps-3">
+                                <small class="text-muted">Factures Payées</small>
+                                <h4 class="mb-0 text-success">@Model.FacturesPayees</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="border-start border-danger border-4 ps-3">
+                                <small class="text-muted">Factures Impayées</small>
+                                <h4 class="mb-0 text-danger">@Model.FacturesImpayees</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <hr />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Montant Payé:</strong></p>
+                            <h5 class="text-success">@Model.MontantPaye.ToString("C")</h5>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Montant Restant:</strong></p>
+                            <h5 class="text-danger">@Model.MontantRestant.ToString("C")</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-people"></i> Activité Clients</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="clientsChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Réservations Récentes</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.ReservationsRecentes?.Any() == true)
+                    {
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Client</th>
+                                    <th>Chambre</th>
+                                    <th>Arrivée</th>
+                                    <th>Départ</th>
+                                    <th>État</th>
+                                    <th>Montant</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var res in Model.ReservationsRecentes)
+                                {
+                                    <tr>
+                                        <td>@res.Client?.Nom</td>
+                                        <td>@res.Chambre?.Numero</td>
+                                        <td>@res.DateArrivee.ToString("dd/MM/yyyy")</td>
+                                        <td>@res.DateDepart.ToString("dd/MM/yyyy")</td>
+                                        <td><span class="badge bg-info">@res.Etat</span></td>
+                                        <td>@res.MontantTotal.ToString("C")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p>Aucune réservation récente</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Paiements Récents</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.PaiementsRecents?.Any() == true)
+                    {
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Montant</th>
+                                    <th>Méthode</th>
+                                    <th>Date</th>
+                                    <th>Référence</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var paiement in Model.PaiementsRecents)
+                                {
+                                    <tr>
+                                        <td>@paiement.Montant.ToString("C")</td>
+                                        <td>@paiement.Methode</td>
+                                        <td>@paiement.DatePaiement.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td>@paiement.Reference</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p>Aucun paiement récent</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // Graphique des réservations par état (Doughnut)
+        const reservationsCtx = document.getElementById('reservationsChart').getContext('2d');
+        const reservationsChart = new Chart(reservationsCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Confirmées', 'En Cours', 'Complétées', 'Annulées'],
+                datasets: [{
+                    data: [@Model.ReservationsConfirmees, 
+                           @(Model.TotalReservations - Model.ReservationsConfirmees), 
+                           0, 0],
+                    backgroundColor: [
+                        'rgba(54, 162, 235, 0.8)',
+                        'rgba(255, 206, 86, 0.8)',
+                        'rgba(75, 192, 192, 0.8)',
+                        'rgba(255, 99, 132, 0.8)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Graphique d'activité clients (Bar Chart)
+        const clientsCtx = document.getElementById('clientsChart').getContext('2d');
+        const clientsChart = new Chart(clientsCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Total Clients', 'Réservations', 'Chambres Occupées'],
+                datasets: [{
+                    label: 'Activité',
+                    data: [@Model.TotalClients, @Model.TotalReservations, @Model.ChambresOccupees],
+                    backgroundColor: [
+                        'rgba(75, 192, 192, 0.8)',
+                        'rgba(54, 162, 235, 0.8)',
+                        'rgba(255, 206, 86, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgb(75, 192, 192)',
+                        'rgb(54, 162, 235)',
+                        'rgb(255, 206, 86)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+}
+

@@ -1,0 +1,153 @@
+@model IEnumerable<Chambre>
+
+@{
+    ViewData["Title"] = "Gestion des Chambres";
+    var stats = new {
+        Total = Model.Count(),
+        Disponibles = Model.Count(c => c.Etat == EtatChambre.Disponible),
+        Occupees = Model.Count(c => c.Etat == EtatChambre.Occupee),
+        Maintenance = Model.Count(c => c.Etat == EtatChambre.Maintenance)
+    };
+}
+
+<div class="container-fluid mt-4">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="table-container">
+        <!-- En-tête -->
+        <div class="table-header">
+            <h2><i class="bi bi-door-open"></i> Gestion des Chambres</h2>
+            <div class="actions">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-action="Create" class="btn btn-light">
+                        <i class="bi bi-plus-circle"></i> Nouvelle chambre
+                    </a>
+                }
+                <a asp-action="ExportPdf" class="btn btn-danger">
+                    <i class="bi bi-file-pdf"></i> PDF
+                </a>
+                <a asp-action="ExportExcel" class="btn btn-success">
+                    <i class="bi bi-file-earmark-excel"></i> Excel
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats-row">
+            <div class="stat-card-mini">
+                <div class="stat-value">@stats.Total</div>
+                <div class="stat-label">Total Chambres</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-value" style="color: #10b981;">@stats.Disponibles</div>
+                <div class="stat-label">Disponibles</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-value" style="color: #ef4444;">@stats.Occupees</div>
+                <div class="stat-label">Occupées</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-value" style="color: #6b7280;">@stats.Maintenance</div>
+                <div class="stat-label">Maintenance</div>
+            </div>
+        </div>
+
+        <!-- Tableau -->
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Numéro</th>
+                    <th>Lits</th>
+                    <th>Prix/Nuit</th>
+                    <th>État</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <i class="bi bi-inbox"></i>
+                                <h3>Aucune chambre</h3>
+                                <p>Commencez par ajouter une chambre</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="number-cell">
+                                    <i class="bi bi-door-closed"></i> @item.Numero
+                                </span>
+                            </td>
+                            <td>
+                                <span class="cell-icon">
+                                    <i class="bi bi-person"></i> @item.NombreLits
+                                </span>
+                            </td>
+                            <td>
+                                <span class="price-cell">@item.PrixParNuit.ToString("C")</span>
+                            </td>
+                            <td>
+                                @switch (item.Etat)
+                                {
+                                    case EtatChambre.Disponible:
+                                        <span class="badge-modern badge-disponible">
+                                            <i class="bi bi-check-circle"></i> Disponible
+                                        </span>
+                                        break;
+                                    case EtatChambre.Reservee:
+                                        <span class="badge-modern badge-reservee">
+                                            <i class="bi bi-calendar-check"></i> Réservée
+                                        </span>
+                                        break;
+                                    case EtatChambre.Occupee:
+                                        <span class="badge-modern badge-occupee">
+                                            <i class="bi bi-person-fill"></i> Occupée
+                                        </span>
+                                        break;
+                                    case EtatChambre.Nettoyage:
+                                        <span class="badge-modern badge-nettoyage">
+                                            <i class="bi bi-droplet"></i> Nettoyage
+                                        </span>
+                                        break;
+                                    case EtatChambre.Maintenance:
+                                        <span class="badge-modern badge-maintenance">
+                                            <i class="bi bi-tools"></i> Maintenance
+                                        </span>
+                                        break;
+                                }
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action btn-edit">
+                                        <i class="bi bi-pencil"></i> Modifier
+                                    </a>
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn-action btn-delete">
+                                            <i class="bi bi-trash"></i> Supprimer
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

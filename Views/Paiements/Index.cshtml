@@ -1,0 +1,81 @@
+@model IEnumerable<Paiement>
+
+@{
+    ViewData["Title"] = "Historique des paiements";
+}
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h2><i class="bi bi-cash-stack"></i> Historique des Paiements</h2>
+        </div>
+        <div class="col-md-6 text-end">
+            <a asp-controller="Facturation" asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Retour aux factures
+            </a>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Aucun paiement enregistré pour le moment.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Client</th>
+                            <th>Réservation</th>
+                            <th>Montant</th>
+                            <th>Méthode</th>
+                            <th>Référence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var paiement in Model)
+                        {
+                            <tr>
+                                <td>@paiement.DatePaiement.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <i class="bi bi-person"></i> @paiement.Reservation?.Client?.Nom @paiement.Reservation?.Client?.Prenom
+                                </td>
+                                <td>#@paiement.ReservationId</td>
+                                <td><strong class="text-success">@paiement.Montant.ToString("C")</strong></td>
+                                <td>
+                                    @switch (paiement.Methode)
+                                    {
+                                        case MethodePaiement.CarteBancaire:
+                                            <span class="badge bg-primary"><i class="bi bi-credit-card"></i> Carte</span>
+                                            break;
+                                        case MethodePaiement.Especes:
+                                            <span class="badge bg-success"><i class="bi bi-cash"></i> Espèces</span>
+                                            break;
+                                        case MethodePaiement.Virement:
+                                            <span class="badge bg-info"><i class="bi bi-bank"></i> Virement</span>
+                                            break;
+                                        case MethodePaiement.Cheque:
+                                            <span class="badge bg-warning"><i class="bi bi-receipt"></i> Chèque</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>@(paiement.Reference ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-info">
+                            <td colspan="3"><strong>Total des paiements:</strong></td>
+                            <td colspan="3"><strong class="text-success">@Model.Sum(p => p.Montant).ToString("C")</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    }
+</div>

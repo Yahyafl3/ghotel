@@ -1,0 +1,358 @@
+@model DashboardViewModel
+
+@{
+    ViewData["Title"] = "Tableau de bord";
+}
+
+<div class="container-fluid mt-4">
+    <h2>Tableau de bord Gestionnaire</h2>
+
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Chambres Disponibles</h5>
+                    <p class="card-text display-4">@Model.ChambresDisponibles</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Chambres Occupées</h5>
+                    <p class="card-text display-4">@Model.ChambresOccupees</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Clients</h5>
+                    <p class="card-text display-4">@Model.TotalClients</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Réservations</h5>
+                    <p class="card-text display-4">@Model.TotalReservations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-graph-up"></i> Revenus Mensuels (6 derniers mois)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="revenusChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-calendar-event"></i> Réservations par Mois</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="reservationsChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-pie-chart"></i> Occupation des Chambres</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="occupationChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="bi bi-receipt"></i> Statistiques de Facturation</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="border-start border-primary border-4 ps-3">
+                                <small class="text-muted">Total Factures</small>
+                                <h4 class="mb-0">@Model.TotalFactures</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="border-start border-success border-4 ps-3">
+                                <small class="text-muted">Factures Payées</small>
+                                <h4 class="mb-0 text-success">@Model.FacturesPayees</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="border-start border-danger border-4 ps-3">
+                                <small class="text-muted">Factures Impayées</small>
+                                <h4 class="mb-0 text-danger">@Model.FacturesImpayees</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="border-start border-info border-4 ps-3">
+                                <small class="text-muted">Montant Total</small>
+                                <h4 class="mb-0 text-info">@Model.MontantTotalFactures.ToString("C")</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <hr />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Montant Payé:</strong></p>
+                            <h5 class="text-success">@Model.MontantPaye.ToString("C")</h5>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Montant Restant:</strong></p>
+                            <h5 class="text-danger">@Model.MontantRestant.ToString("C")</h5>
+                        </div>
+                    </div>
+                    <div class="progress mt-3" style="height: 25px;">
+                        @{
+                            var pourcentagePaye = Model.MontantTotalFactures > 0 ? (Model.MontantPaye / Model.MontantTotalFactures * 100) : 0;
+                        }
+                        <div class="progress-bar bg-success" role="progressbar" style="width: @pourcentagePaye%" aria-valuenow="@pourcentagePaye" aria-valuemin="0" aria-valuemax="100">
+                            @pourcentagePaye.ToString("F1")% Payé
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Revenus</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Revenu Total:</strong> @Model.RevenuTotal.ToString("C")</p>
+                    <p><strong>Revenu ce mois:</strong> @Model.RevenuMois.ToString("C")</p>
+                    <p><strong>Total Chambres:</strong> @Model.TotalChambres</p>
+                    <p><strong>Réservations Confirmées:</strong> @Model.ReservationsConfirmees</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-bar-chart"></i> Taux de Paiement</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="paiementChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Réservations Récentes</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.ReservationsRecentes?.Any() == true)
+                    {
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Client</th>
+                                    <th>Chambre</th>
+                                    <th>Arrivée</th>
+                                    <th>Départ</th>
+                                    <th>État</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var res in Model.ReservationsRecentes)
+                                {
+                                    <tr>
+                                        <td>@res.Client?.Nom</td>
+                                        <td>@res.Chambre?.Numero</td>
+                                        <td>@res.DateArrivee.ToString("dd/MM/yyyy")</td>
+                                        <td>@res.DateDepart.ToString("dd/MM/yyyy")</td>
+                                        <td><span class="badge bg-info">@res.Etat</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p>Aucune réservation récente</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // Données pour les graphiques
+        var revenusLabels = @Html.Raw(Json.Serialize(Model.RevenusMensuels?.Keys.ToList() ?? new List<string>()));
+        var revenusData = @Html.Raw(Json.Serialize(Model.RevenusMensuels?.Values.ToList() ?? new List<decimal>()));
+        var reservationsLabels = @Html.Raw(Json.Serialize(Model.ReservationsParMois?.Keys.ToList() ?? new List<string>()));
+        var reservationsData = @Html.Raw(Json.Serialize(Model.ReservationsParMois?.Values.ToList() ?? new List<int>()));
+
+        // Graphique des revenus mensuels
+        const revenusCtx = document.getElementById('revenusChart').getContext('2d');
+        const revenusChart = new Chart(revenusCtx, {
+            type: 'line',
+            data: {
+                labels: revenusLabels,
+                datasets: [{
+                    label: 'Revenus (€)',
+                    data: revenusData,
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString('fr-FR') + ' €';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Graphique des réservations par mois
+        const reservationsCtx = document.getElementById('reservationsChart').getContext('2d');
+        const reservationsChart = new Chart(reservationsCtx, {
+            type: 'line',
+            data: {
+                labels: reservationsLabels,
+                datasets: [{
+                    label: 'Nombre de Réservations',
+                    data: reservationsData,
+                    borderColor: 'rgb(255, 159, 64)',
+                    backgroundColor: 'rgba(255, 159, 64, 0.2)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+
+        // Graphique d'occupation des chambres (Pie Chart)
+        const occupationCtx = document.getElementById('occupationChart').getContext('2d');
+        const occupationChart = new Chart(occupationCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Disponibles', 'Occupées', 'Autres'],
+                datasets: [{
+                    data: [@Model.ChambresDisponibles, @Model.ChambresOccupees, @(Model.TotalChambres - Model.ChambresDisponibles - Model.ChambresOccupees)],
+                    backgroundColor: [
+                        'rgba(75, 192, 192, 0.8)',
+                        'rgba(255, 205, 86, 0.8)',
+                        'rgba(201, 203, 207, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgb(75, 192, 192)',
+                        'rgb(255, 205, 86)',
+                        'rgb(201, 203, 207)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Graphique de taux de paiement (Bar Chart)
+        const paiementCtx = document.getElementById('paiementChart').getContext('2d');
+        const paiementChart = new Chart(paiementCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Factures Payées', 'Factures Impayées'],
+                datasets: [{
+                    label: 'Nombre de Factures',
+                    data: [@Model.FacturesPayees, @Model.FacturesImpayees],
+                    backgroundColor: [
+                        'rgba(75, 192, 192, 0.8)',
+                        'rgba(255, 99, 132, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgb(75, 192, 192)',
+                        'rgb(255, 99, 132)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

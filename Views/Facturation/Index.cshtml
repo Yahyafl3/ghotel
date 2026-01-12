@@ -1,0 +1,149 @@
+@model IEnumerable<Facture>
+
+@{
+    ViewData["Title"] = "Gestion de la Facturation";
+    var stats = new {
+        Total = Model.Count(),
+        Payees = Model.Count(f => f.MontantRestant <= 0),
+        Impayees = Model.Count(f => f.MontantRestant == f.MontantTotal),
+        Partielles = Model.Count(f => f.MontantRestant > 0 && f.MontantRestant < f.MontantTotal),
+        RevenuTotal = Model.Sum(f => f.MontantPaye)
+    };
+}
+
+<div class="container-fluid mt-4">
+    <div class="table-container">
+        <!-- En-tête -->
+        <div class="table-header">
+            <h2><i class="bi bi-receipt"></i> Gestion de la Facturation</h2>
+            <div class="actions">
+                <a asp-action="Create" class="btn btn-light">
+                    <i class="bi bi-plus-circle"></i> Créer une facture
+                </a>
+                <a asp-action="ExportPdf" class="btn btn-danger">
+                    <i class="bi bi-file-pdf"></i> PDF
+                </a>
+                <a asp-action="ExportExcel" class="btn btn-success">
+                    <i class="bi bi-file-earmark-excel"></i> Excel
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats-row">
+            <div class="stat-card-mini">
+                <div class="stat-value">@stats.Total</div>
+                <div class="stat-label">Total Factures</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-value" style="color: #10b981;">@stats.Payees</div>
+                <div class="stat-label">Payées</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-value" style="color: #ef4444;">@stats.Impayees</div>
+                <div class="stat-label">Impayées</div>
+            </div>
+            <div class="stat-card-mini">
+                <div class="stat-value">@stats.RevenuTotal.ToString("C")</div>
+                <div class="stat-label">Revenus Totaux</div>
+            </div>
+        </div>
+
+        <!-- Tableau -->
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>Numéro</th>
+                    <th>Client</th>
+                    <th>Chambre</th>
+                    <th>Montant Total</th>
+                    <th>Montant Payé</th>
+                    <th>Montant Restant</th>
+                    <th>Statut</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <i class="bi bi-receipt"></i>
+                                <h3>Aucune facture</h3>
+                                <p>Les factures seront créées automatiquement avec les réservations</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        var estPayee = item.MontantRestant <= 0;
+                        <tr class="@(estPayee ? "table-success" : "")">
+                            <td>
+                                <span class="number-cell">
+                                    <i class="bi bi-file-text"></i> @item.Numero
+                                </span>
+                            </td>
+                            <td>
+                                <span class="cell-icon">
+                                    <i class="bi bi-person"></i>
+                                    @item.Reservation?.Client?.Nom @item.Reservation?.Client?.Prenom
+                                </span>
+                            </td>
+                            <td>
+                                <span class="cell-icon">
+                                    <i class="bi bi-door-open"></i> Chambre @item.Reservation?.Chambre?.Numero
+                                </span>
+                            </td>
+                            <td><span class="price-cell">@item.MontantTotal.ToString("C")</span></td>
+                            <td><span class="price-cell" style="color: #10b981;">@item.MontantPaye.ToString("C")</span></td>
+                            <td>
+                                <span class="price-cell" style="color: @(estPayee ? "#10b981" : "#ef4444");">
+                                    @item.MontantRestant.ToString("C")
+                                </span>
+                            </td>
+                            <td>
+                                @if (estPayee)
+                                {
+                                    <span class="badge-modern badge-payee">
+                                        <i class="bi bi-check-circle"></i> Payée
+                                    </span>
+                                }
+                                else if (item.MontantPaye > 0)
+                                {
+                                    <span class="badge-modern badge-partiel">
+                                        <i class="bi bi-hourglass-split"></i> Partiel
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge-modern badge-impayee">
+                                        <i class="bi bi-x-circle"></i> Impayée
+                                    </span>
+                                }
+                            </td>
+                            <td>@item.DateFacture.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn-action btn-view">
+                                        <i class="bi bi-eye"></i> Détails
+                                    </a>
+                                    @if (!estPayee)
+                                    {
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn-action btn-success-action">
+                                            <i class="bi bi-credit-card"></i> Payer
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,52 @@
+@model Reservation
+
+@{
+    ViewData["Title"] = "Détails de la réservation";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Réservation #@Model.Id</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Client:</strong> @Model.Client?.Prenom @Model.Client?.Nom</p>
+                            <p><strong>Email:</strong> @Model.Client?.Email</p>
+                            <p><strong>Téléphone:</strong> @Model.Client?.Telephone</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Chambre:</strong> @Model.Chambre?.Numero</p>
+                            <p><strong>Type:</strong> @Model.Chambre?.NombreLits lit(s)</p>
+                            <p><strong>Prix/nuit:</strong> @Model.Chambre?.PrixParNuit.ToString("C")</p>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Date d'arrivée:</strong> @Model.DateArrivee.ToString("dd/MM/yyyy HH:mm")</p>
+                            <p><strong>Date de départ:</strong> @Model.DateDepart.ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>État:</strong> <span class="badge bg-info">@Model.Etat</span></p>
+                            <p><strong>Montant total:</strong> @Model.MontantTotal.ToString("C")</p>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="mt-3">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Modifier</a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Annuler</a>
+                        <a asp-action="Index" class="btn btn-secondary">Retour</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

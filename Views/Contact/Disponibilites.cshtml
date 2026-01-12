@@ -1,0 +1,75 @@
+@model IEnumerable<Ghotel.Models.Chambre>
+
+@{
+    ViewData["Title"] = "Chambres disponibles";
+}
+
+<div class="container mt-5">
+    <h2>Nos Chambres</h2>
+    <p class="text-muted">Appelez-nous pour réserver : <strong>+33 1 23 45 67 89</strong></p>
+
+    <div class="row mt-4">
+        @foreach (var chambre in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5>Chambre @chambre.Numero</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Lits :</strong> @chambre.NombreLits</p>
+                        <p><strong>Prix/nuit :</strong> @chambre.PrixParNuit.ToString("C")</p>
+                        <p><strong>État :</strong> 
+                            @if (chambre.Etat == Ghotel.Models.EtatChambre.Disponible)
+                            {
+                                <span class="badge bg-success">Disponible</span>
+                            }
+                            else if (chambre.Etat == Ghotel.Models.EtatChambre.Occupee)
+                            {
+                                <span class="badge bg-danger">Occupée</span>
+                            }
+                            else if (chambre.Etat == Ghotel.Models.EtatChambre.Nettoyage)
+                            {
+                                <span class="badge bg-warning">En nettoyage</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">En entretien</span>
+                            }
+                        </p>
+                        <p><strong>Description :</strong> @chambre.Description</p>
+                    </div>
+                    <div class="card-footer">
+                        @if (chambre.Etat == Ghotel.Models.EtatChambre.Disponible)
+                        {
+                            <a href="tel:+33123456789" class="btn btn-primary w-100">
+                                <i class="bi bi-telephone"></i> Appeler pour réserver
+                            </a>
+                        }
+                        else
+                        {
+                            <button class="btn btn-secondary w-100" disabled>
+                                Non disponible
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                <h5><i class="bi bi-info-circle"></i> Comment réserver ?</h5>
+                <ol>
+                    <li>Consultez nos chambres ci-dessus</li>
+                    <li>Appelez-nous au <strong>+33 1 23 45 67 89</strong></li>
+                    <li>Donnez-nous vos dates et préférences</li>
+                    <li>Nous confirmerons votre réservation</li>
+                    <li>Vous recevrez un email de confirmation</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
